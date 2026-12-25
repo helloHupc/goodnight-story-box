@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fffdf8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="晚安故事屋">
+<meta name="description" content="晚安故事屋，给孩子讲经典童话、寓言、民间故事、动画片故事与中国历代历史故事，支持语音朗读与顺序连播。">
+<title>晚安故事屋 · 今晚读个好故事</title>
+<link rel="icon" type="image/svg+xml" href="art/logo.svg">
+<link rel="apple-touch-icon" href="art/touch.png">
+<script>try{if(localStorage.getItem('wanan:night')==='true')document.documentElement.className='night'}catch{}</script>
+<link rel="stylesheet" href="style.css">
+<script defer src="data/catalog.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header id="top">
+  <div class="wrap bar">
+    <a class="brand" href="#"><img src="art/logo.svg" width="51" height="49" alt="">晚安故事屋</a>
+    <nav id="nav" aria-label="故事分区"></nav>
+    <div class="tools">
+      <form class="search" role="search" id="searchForm">
+        <span data-icon="search"></span>
+        <input autocomplete="off" id="query" type="search" placeholder="搜索故事、作者、主题…" aria-label="搜索当前分区" enterkeyhint="search">
+        <button type="button" aria-label="清空搜索" id="clear" data-icon="close" hidden></button>
+      </form>
+      <button class="mode" id="mode"></button>
+    </div>
+  </div>
+</header>
+<main id="app" class="wrap"></main>
+<footer class="wrap"><img src="art/logo.svg" width="30" height="29" alt=""><span>晚安故事屋</span><small>愿你今夜有个好梦</small></footer>
+<noscript>请在浏览器中启用 JavaScript，即可浏览和筛选故事。</noscript>
+<div id="toast" role="status"></div>
+</body>
+</html>

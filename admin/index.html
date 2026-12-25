@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>故事管理 · 晚安故事屋</title>
+  <link rel="icon" href="/art/logo.svg">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script defer src="/admin/admin.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="/admin"><img width="46" height="44" src="/art/logo.svg" alt="">晚安故事屋</a>
+      <span class="area">故事管理</span>
+      <a class="link front" target="_blank" rel="noopener" href="/"><i data-icon="book"></i>阅读首页</a>
+      <button class="link" id="account" hidden><i data-icon="user"></i><span></span></button>
+      <button class="link" id="logout" hidden><i data-icon="exit"></i>退出</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="auth" hidden>
+      <div class="sky">
+        <div class="eyebrow"><i data-icon="star"></i> 晚安故事屋</div>
+        <h1 id="authTitle"></h1>
+      </div>
+      <form id="credentials">
+        <p class="muted" id="authIntro"></p>
+        <label>管理员账号<input name="username" required maxlength="40" autocomplete="username" placeholder="输入账号"></label>
+        <label id="oldField">当前密码<input type="password" name="oldPassword" autocomplete="current-password" maxlength="256" placeholder="输入当前密码"></label>
+        <label><span id="passLabel">密码</span><input type="password" name="password" required maxlength="256"></label>
+        <label id="confirmField">确认密码<input name="confirm" type="password" autocomplete="new-password" maxlength="256" placeholder="再次输入密码"></label>
+        <div class="error" role="alert"></div>
+        <div class="flex"><button class="outline" type="button" id="cancelAccount">取消</button><button class="primary" id="submitAccount"></button></div>
+      </form>
+    </section>
+    <section id="shelf" hidden>
+      <div class="heading">
+        <h1>故事库</h1>
+        <div class="flex">
+          <button class="outline" id="catSettings"><i data-icon="tag"></i>分类管理</button>
+          <button class="outline" id="imageSettings"><i data-icon="image"></i>生图设置</button>
+          <button class="outline" id="ttsSettings"><i data-icon="sound"></i>配音设置</button>
+          <button class="outline" id="export"><i data-icon="download"></i>导出网站</button>
+          <button class="primary" id="add"><i data-icon="plus"></i>新增故事</button>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div id="tabs" class="flex" aria-label="发布状态"></div>
+        <div class="flex filters">
+          <select id="section" aria-label="故事分类"><option value="">全部分类</option></select>
+          <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="搜索标题、作者、主题" aria-label="搜索故事"></label>
+        </div>
+      </div>
+      <div class="list">
+        <div class="row columns"><span>故事</span><span>所属分类</span><span>适读 / 时长</span><span>状态</span><span>操作</span></div>
+        <div id="rows"></div>
+        <div class="pages"><span id="count" role="status"></span><div class="flex" id="pager"></div></div>
+      </div>
+    </section>
+    <form id="ttsForm" hidden>
+      <div class="heading">
+        <div class="flex"><button class="back" id="ttsCancel" type="button" aria-label="返回故事库"><i data-icon="back"></i></button><h1>配音设置</h1></div>
+        <button class="primary" type="submit">保存设置</button>
+      </div>
+      <div class="error" role="alert"></div>
+      <section class="panel">
+        <h2><i data-icon="sound"></i>服务与运行状态</h2>
+        <div id="ttsStatusBox" class="ttsStatusBox">
+          <div id="ttsStatus"></div>
+          <div id="ffmpegStatus"></div>
+          <div id="cosStatus"></div>
+        </div>
+        <p class="hint">密钥只保存在服务端 data/tts-config.json（支持环境变量覆盖），不会导出，也不会提交到版本库。留空保存表示不修改已保存的密钥。</p>
+        <label>当前配音服务<select name="provider">
+          <option value="minimax">MiniMax（主力，推荐）</option>
+          <option value="doubao">豆包声音复刻（备选）</option>
+        </select></label>
+      </section>
+      <section class="panel" id="minimaxPanel">
+        <h2><i data-icon="spark"></i>MiniMax 配置（主力）</h2>
+        <p class="hint">HD 模型约 ¥3.50 / 万计费字符（汉字计 2 字符），RPM 上限 10，合成时自动限速。</p>
+        <label>MiniMax API Key<input name="minimaxKey" type="password" autocomplete="off" placeholder="未配置"></label>
+        <div class="voicePicker">
+          <label>拉取账号音色（填好上方 Key 或已保存 Key 后可拉取）
+            <div class="voiceRow">
+              <select id="voiceType" aria-label="音色类型">
+                <option value="voice_cloning">复刻音色（已激活）</option>
+                <option value="all">全部音色</option>
+                <option value="system">系统音色</option>
+              </select>
+              <button type="button" class="outline" id="fetchVoices">拉取音色</button>
+            </div>
+          </label>
+          <label id="voiceSelectField" hidden>选择已拉取音色
+            <select id="minimaxVoiceSelect"></select>
+          </label>
+          <p class="hint" id="voiceFetchHint" role="status"></p>
+        </div>
+        <div class="fields">
+          <label>MiniMax 音色 ID <small>可下拉选择，也可手动输入兜底</small><input name="minimaxVoice" maxlength="128" placeholder="your-cloned-voice-id"></label>
+          <label>MiniMax 模型<input name="minimaxModel" maxlength="64" placeholder="speech-2.8-hd"></label>
+        </div>
+        <div class="fields">
+          <label>MiniMax 语速<input name="minimaxSpeed" type="number" step="0.05" min="0.5" max="2"></label>
+          <div></div>
+        </div>
+      </section>
+      <section class="panel" id="doubaoPanel">
+        <h2><i data-icon="note"></i>豆包声音复刻配置（备选）</h2>
+        <p class="hint">合成端点（unidirectional + seed-icl-2.0）未实测，首次启用前请先用短故事验证。</p>
+        <div class="fields">
+          <label>豆包 API Key<input name="doubaoKey" type="password" autocomplete="off" placeholder="未配置"></label>
+          <label>豆包音色槽位 ID<input name="doubaoSpeaker" maxlength="128" placeholder="S_xxxxxxxx"></label>
+        </div>
+        <div class="fields">
+          <label>豆包 Resource ID<input name="doubaoResource" maxlength="64" placeholder="seed-icl-2.0"></label>
+          <label>豆包语速<input name="doubaoSpeed" type="number" step="0.05" min="0.5" max="2"></label>
+        </div>
+      </section>
+    </form>
+    <form id="imageForm" hidden>
+      <div class="heading">
+        <div class="flex"><button class="back" id="imageCancel" type="button" aria-label="返回故事库"><i data-icon="back"></i></button><h1>生图模型设置</h1></div>
+        <button class="primary" type="submit">保存设置</button>
+      </div>
+      <div class="error" role="alert"></div>
+      <section class="panel">
+        <h2><i data-icon="image"></i>当前生图服务</h2>
+        <div id="imageStatusBox" class="ttsStatusBox">
+          <div id="imageStatus"></div>
+          <div id="imageDetail"></div>
+        </div>
+        <p class="hint">密钥只保存在服务端 data/image-config.json（支持环境变量覆盖），不会导出，也不会提交到版本库。留空保存表示不修改已保存密钥。</p>
+        <label>生图服务商<select name="provider">
+          <option value="openai">OpenAI 兼容接口（OpenAI / 豆包方舟 / 硅基流动 / 中转站）</option>
+          <option value="gemini">Gemini 原生接口（支持附带绘本风格参考图）</option>
+          <option value="minimax">MiniMax 生图（image-01，可复用配音 Key）</option>
+        </select></label>
+      </section>
+      <section class="panel" id="imgOpenaiPanel">
+        <h2><i data-icon="spark"></i>OpenAI 兼容配置</h2>
+        <div class="presetRow">
+          <span class="hint">快速填入：</span>
+          <button type="button" class="chipPreset" data-img-preset="openai">OpenAI gpt-image-1</button>
+          <button type="button" class="chipPreset" data-img-preset="ark">火山方舟 Seedream</button>
+          <button type="button" class="chipPreset" data-img-preset="siliconflow">硅基流动 FLUX</button>
+        </div>
+        <div class="fields">
+          <label>接口 Base URL<input name="openaiBaseUrl" maxlength="512" placeholder="https://api.openai.com/v1"></label>
+          <label>API Key<input name="openaiKey" type="password" autocomplete="off" placeholder="未配置"></label>
+        </div>
+        <div class="fields">
+          <label>模型名称<input name="openaiModel" maxlength="128" placeholder="gpt-image-1"></label>
+          <label>生成尺寸<input name="openaiSize" maxlength="32" list="imageSizes" placeholder="1536x1024"></label>
+        </div>
+        <datalist id="imageSizes">
+          <option value="1536x1024"></option>
+          <option value="1792x1024"></option>
+          <option value="1344x768"></option>
+          <option value="1024x1024"></option>
+        </datalist>
+      </section>
+      <section class="panel" id="imgGeminiPanel">
+        <h2><i data-icon="spark"></i>Gemini 原生配置</h2>
+        <p class="hint">支持自动附带晚安故事屋原有插图作为风格参考，生成的封面画风更统一。</p>
+        <div class="fields">
+          <label>接口 Base URL<input name="geminiBaseUrl" maxlength="512" placeholder="https://generativelanguage.googleapis.com"></label>
+          <label>Gemini API Key<input name="geminiKey" type="password" autocomplete="off" placeholder="未配置"></label>
+        </div>
+        <div class="fields">
+          <label>模型名称<input name="geminiModel" maxlength="128" placeholder="gemini-2.5-flash-image"></label>
+          <label>画幅比例<select name="geminiRatio">
+            <option value="16:9">16:9（推荐横版）</option>
+            <option value="3:2">3:2（横版）</option>
+            <option value="4:3">4:3</option>
+            <option value="1:1">1:1</option>
+          </select></label>
+        </div>
+        <label class="checkRow"><input type="checkbox" name="geminiUseRef" checked><span>生成时附带晚安故事屋风格参考图（推荐）</span></label>
+      </section>
+      <section class="panel" id="imgMinimaxPanel">
+        <h2><i data-icon="spark"></i>MiniMax 生图配置</h2>
+        <p class="hint">若 API Key 留空，将自动复用「配音设置」里已保存的 MiniMax API Key。</p>
+        <div class="fields">
+          <label>MiniMax API Key（可选，留空复用配音 Key）<input name="minimaxImgKey" type="password" autocomplete="off" placeholder="留空复用配音设置密钥"></label>
+          <label>模型名称<select name="minimaxImgModel">
+            <option value="image-01">image-01</option>
+            <option value="image-01-live">image-01-live</option>
+          </select></label>
+        </div>
+        <div class="fields">
+          <label>画幅比例<select name="minimaxImgRatio">
+            <option value="16:9">16:9（推荐横版）</option>
+            <option value="3:2">3:2（横版）</option>
+            <option value="4:3">4:3</option>
+            <option value="1:1">1:1</option>
+          </select></label>
+          <label class="checkRow checkField"><input type="checkbox" name="minimaxPromptOpt" checked><span>启用提示词自动优化</span></label>
+        </div>
+      </section>
+    </form>
+    <section id="catView" hidden>
+      <div class="heading">
+        <div class="flex"><button class="back" id="catCancel" type="button" aria-label="返回故事库"><i data-icon="back"></i></button><h1>分类管理</h1></div>
+      </div>
+      <section class="panel catIntro">
+        <h2><i data-icon="tag"></i>新增一级分区（显示在网站顶部导航）</h2>
+        <p class="hint">一级分区显示在阅读页顶部导航栏，二级子分类显示在分区顶部的横向筛选条（如中国历史下的各朝代）。重命名或调整顺序不影响已有录音。</p>
+        <form id="addSectionForm" class="catAddRow">
+          <input name="name" required maxlength="30" placeholder="输入新的一级分区名称，如 科普启蒙">
+          <button class="primary" type="submit"><i data-icon="plus"></i>添加一级分区</button>
+        </form>
+      </section>
+      <div id="catTree" class="catTree"></div>
+    </section>
+    <form id="editor" hidden>
+      <div class="heading">
+        <div class="flex"><button class="back" id="cancel" type="button" aria-label="返回故事库"><i data-icon="back"></i></button><h1 id="editorTitle"></h1></div>
+        <div class="flex buttons">
+          <button class="outline" type="submit" formnovalidate value="draft" id="saveDraft">保存草稿</button>
+          <button class="primary" type="submit" value="published" id="publish">发布故事</button>
+        </div>
+      </div>
+      <div class="error" role="alert"></div>
+      <div class="layout">
+        <div class="stack">
+          <section class="panel">
+            <h2><i data-icon="book"></i>故事内容</h2>
+            <p class="hint">录音按标题和正文匹配。修改标题或正文后需要重新配音，修改其他信息会沿用已有音频。</p>
+            <label>标题<input required name="title" maxlength="100" placeholder="故事叫什么名字？"></label>
+            <label>正文 <small id="estimate"></small><textarea name="paragraphs" class="prose" required maxlength="50000" placeholder="从这里开始写故事，按回车分段；长篇可单独一行用「## 第一章 标题」分章连载…"></textarea></label>
+            <label>和孩子聊一聊 <small>选填</small><textarea name="question" maxlength="500" rows="2" placeholder="可选：写一个读完后可以和孩子讨论的问题"></textarea></label>
+          </section>
+          <section class="panel">
+            <h2><i data-icon="note"></i>作者与出处</h2>
+            <div class="fields">
+              <label>国家或地区<input name="country" required maxlength="60" list="countries" placeholder="如 中国"></label>
+              <label>作者或整理者<input name="author" required maxlength="120" list="authors" placeholder="如 民间流传"></label>
+            </div>
+            <label>文集<input name="collection" required maxlength="120" list="collections" placeholder="如 中国民间故事"></label>
+            <label><span id="sourceLabel">出处说明</span><textarea name="source" required rows="3" maxlength="3000" placeholder="说明故事的原版出处、译本或创作背景"></textarea></label>
+            <label id="refField">资料链接 <small>选填</small><input name="reference" type="url" maxlength="2048" placeholder="https://（可选填）"></label>
+            <datalist id="countries"></datalist><datalist id="authors"></datalist><datalist id="collections"></datalist>
+          </section>
+        </div>
+        <div class="stack side">
+          <section class="panel">
+            <h2><i data-icon="image"></i>故事封面</h2>
+            <img class="preview" id="cover" src="/art/default.svg" alt="封面预览">
+            <input hidden type="file" id="upload" accept="image/png,image/jpeg,image/webp">
+            <div class="flex coverActions">
+              <button class="primary" id="generateCover" type="button"><i data-icon="spark"></i><span>生成封面</span></button>
+              <button class="outline" id="choose" type="button"><i data-icon="upload"></i>上传图片</button>
+              <button id="revert" class="link" type="button">使用默认图</button>
+            </div>
+            <p class="hint" id="coverGenHint" role="status"></p>
+            <p class="hint">支持 AI 一键生成或手动上传 JPG、PNG、WebP（最大 10 MB），自动居中裁剪为 900 × 556。</p>
+            <button type="button" id="inspire" class="soft"><i data-icon="spark"></i>编辑封面提示词与参考图</button>
+          </section>
+          <section class="panel">
+            <h2><i data-icon="tag"></i>分类与适读信息</h2>
+            <label>故事分类<select name="categoryId" required></select></label>
+            <label>主题<input name="themes" required placeholder="友谊，勇气，成长"><small>用逗号分隔，第一个主题会显示在卡片上。</small></label>
+            <div class="fields">
+              <label>起读年龄（岁）<input name="minAge" type="number" required min="1" max="18" value="3"></label>
+              <label>时长（分钟）<input name="minutes" type="number" min="1" max="999" placeholder="自动估算"></label>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="end flex"><button class="link" id="discard" type="button">取消编辑</button><button class="primary" id="endSave" type="submit" value="published">发布故事</button></div>
+    </form>
+  </main>
+  <dialog id="promptBox">
+    <div class="dialogHead"><h2><i data-icon="spark"></i>封面提示词</h2><button class="link" id="closePrompt" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <p class="muted">可根据当前系统提示词直接调用已配置的生图模型生成封面，也可保存参考图后手动复制到其他绘图工具使用。</p>
+    <div id="references"></div>
+    <label>画面描述 <small>选一个最能代表故事的瞬间</small><textarea id="scene" rows="2" placeholder="例如 小熊踮起脚，在月光下给萤火虫挂上小灯笼"></textarea></label>
+    <label>完整提示词 <small>可直接微调后点下方按钮生成</small><textarea id="promptText" rows="8"></textarea></label>
+    <div class="flex promptActions">
+      <button class="outline" id="copyPrompt" type="button"><i data-icon="copy"></i><span>复制提示词</span></button>
+      <button class="primary" id="generateFromPrompt" type="button"><i data-icon="spark"></i><span>按此提示词生成封面</span></button>
+    </div>
+  </dialog>
+  <dialog id="confirmBox"><form method="dialog">
+    <h2 id="decision"></h2><p id="detail"></p>
+    <div class="flex"><button class="outline" value="cancel" autofocus>取消</button><button class="primary" id="accept" value="yes"></button></div>
+  </form></dialog>
+  <dialog id="renameBox"><form method="dialog" id="renameForm">
+    <h2>重命名分类</h2>
+    <label>新的分类名称<input id="renameInput" required maxlength="30" placeholder="输入分类名称"></label>
+    <div class="flex"><button class="outline" type="button" id="cancelRename">取消</button><button class="primary" type="submit" value="yes">保存名称</button></div>
+  </form></dialog>
+  <div id="toast" hidden role="status"></div>
+</body>
+</html>

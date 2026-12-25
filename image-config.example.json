@@ -1,0 +1,22 @@
+{
+  "provider": "openai",
+  "openai": {
+    "baseUrl": "https://api.openai.com/v1",
+    "apiKey": "",
+    "model": "gpt-image-1",
+    "size": "1536x1024"
+  },
+  "gemini": {
+    "baseUrl": "https://generativelanguage.googleapis.com",
+    "apiKey": "",
+    "model": "gemini-2.5-flash-image",
+    "aspectRatio": "16:9",
+    "useReference": true
+  },
+  "minimax": {
+    "apiKey": "",
+    "model": "image-01",
+    "aspectRatio": "16:9",
+    "promptOptimizer": true
+  }
+}

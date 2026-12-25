@@ -1,0 +1,33 @@
+services:
+  goodnight-story-box:
+    # 推荐直接使用预构建的多架构镜像（支持 x86 服务器、群晖/飞牛/极空间 NAS 与 ARM 树莓派）
+    # 如需本地源码构建，取消下方 build 注释并运行 docker compose up -d --build
+    image: ghcr.io/hellohupc/goodnight-story-box:latest
+    # build:
+    #   context: .
+    #   dockerfile: Dockerfile
+    container_name: goodnight-story-box
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4317}:4317"
+    volumes:
+      - ./data:/app/data
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NODE_ENV=production
+      - PORT=4317
+      - HOST=0.0.0.0
+      - STORY_DATA=/app/data
+      # 本机访问留空即可（访问 http://localhost:4317）；
+      # NAS 局域网访问请填如 http://192.168.1.100:4317；公网反代请填如 https://story.example.com
+      - PUBLIC_ORIGIN=${PUBLIC_ORIGIN:-}
+      - USE_COS_AUDIO=${USE_COS_AUDIO:-0}
+      - WORKER_TOKEN=${WORKER_TOKEN:-}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4317/healthz >/dev/null 2>&1 || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

@@ -1,0 +1,23 @@
+{
+  "provider": "minimax",
+  "minimax": {
+    "apiKey": "",
+    "voiceId": "your-cloned-voice-id",
+    "model": "speech-2.8-hd",
+    "speed": 0.95
+  },
+  "doubao": {
+    "apiKey": "",
+    "speakerId": "",
+    "resourceId": "seed-icl-2.0",
+    "speed": 0.95
+  },
+  "cos": {
+    "bucket": "your-bucket-appid",
+    "region": "ap-beijing",
+    "domain": "your-bucket-appid.cos.ap-beijing.myqcloud.com",
+    "prefix": "audio",
+    "secretId": "",
+    "secretKey": ""
+  }
+}

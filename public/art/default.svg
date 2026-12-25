@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 278">
+<defs><linearGradient id="sky" x2=".3" y2="1"><stop stop-color="#253675"/><stop offset="1" stop-color="#929cf1"/></linearGradient><pattern id="stars" width="97" height="75" patternUnits="userSpaceOnUse"><g fill="#ffefb3"><circle cx="10" cy="9" r="1.7"/><circle cx="60" cy="21" r="1.1"/><path d="M32 38l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g></pattern></defs>
+<path fill="url(#sky)" d="M0 0H450V278H0Z"/><path fill="url(#stars)" d="M0 0H450V278H0Z"/>
+<path fill="#ffda79" d="M227 45a71 71 0 1 0 72 106A80 80 0 0 1 227 45"/>
+<g fill="#e9eaff"><circle cx="80" cy="245" r="78"/><circle cx="188" cy="288" r="89"/><circle cx="335" cy="272" r="118"/><circle cx="445" cy="224" r="109"/></g>
+</svg>

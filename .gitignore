@@ -1,0 +1,16 @@
+node_modules/
+data/
+backups/
+dist/
+Goodnight.html
+.DS_Store
+*.log
+*.sqlite*
+.env*
+!.env.example
+
+.build-*/
+
+# Private voice sources and local recordings
+my_voice/
+__pycache__/

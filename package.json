@@ -1,0 +1,40 @@
+{
+  "name": "goodnight-story-box",
+  "version": "1.0.0",
+  "description": "晚安故事屋 — 自部署儿童睡前故事阅读与父母声音朗读系统（零框架 Node + SQLite + Docker + AI 封面与声音克隆）",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://hellohupc.github.io/goodnight-story-box/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/helloHupc/goodnight-story-box.git"
+  },
+  "keywords": [
+    "bedtime-stories",
+    "self-hosted",
+    "tts",
+    "voice-cloning",
+    "sqlite",
+    "docker",
+    "nas",
+    "kids"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "build": "node scripts/build.mjs",
+    "offline": "LOCAL_AUDIO=1 npm run build && node scripts/offline.mjs",
+    "sync-cos": "node scripts/sync-cos.mjs",
+    "deploy": "bash scripts/deploy.sh",
+    "backup": "node scripts/backup.mjs",
+    "backup-remote": "bash scripts/backup-remote.sh",
+    "reset-admin": "node scripts/reset-admin.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "sharp": "0.35.6"
+  }
+}

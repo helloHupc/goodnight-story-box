@@ -1,0 +1,15 @@
+node_modules
+data
+backups
+dist
+my_voice
+colab
+test
+.git
+.env
+.env.*
+!.env.example
+.DS_Store
+Goodnight.html
+*.log
+*.sqlite*
